@@ -3,52 +3,131 @@ import "@fontsource/spectral";
 
 import "./styles.css";
 
+import { ExperienceData } from "../../data/experience.ts";
+import { SocialLinksData } from "../../data/social.ts";
+
 interface Props {
 	title: string;
+	description: string;
 }
 
-const { title } = Astro.props;
+const { title, description } = Astro.props;
 
-const SEO = {
-	description:
-		"I am Abhishek Jha, a full stack software engineer from India. I specialize in building robust and scalable web applications.",
-	keywords:
-		"portfolio, javascript, developer, python, aws, full stack, frontend, backend, typescript, next, react, best portfolio, best developer portfolio, indian engineer, abhishek jha",
-	image: "/images/profile-photo-transparent.png",
+const siteUrl = new URL("/", Astro.site).href;
+const imageUrl = new URL("/images/profile-photo-transparent.png", Astro.site).href;
+
+const currentCompany = ExperienceData[0];
+const currentRole = currentCompany.positions[0].jobTitle;
+
+// Public profile URLs (mailto links excluded) – these help Google tie the
+// site and the profiles together as one person.
+const sameAs = SocialLinksData.map((link) => link.url).filter((url) =>
+	url.startsWith("http")
+);
+
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@type": "ProfilePage",
+	"@id": `${siteUrl}#profilepage`,
+	url: siteUrl,
+	name: title,
+	description,
+	inLanguage: "en",
+	dateModified: new Date().toISOString(),
+	mainEntity: {
+		"@type": "Person",
+		"@id": `${siteUrl}#person`,
+		name: "Abhishek Jha",
+		alternateName: ["abhijhacodes", "Abhishek Jha Software Engineer"],
+		url: siteUrl,
+		image: imageUrl,
+		description,
+		jobTitle: currentRole,
+		worksFor: {
+			"@type": "Organization",
+			name: currentCompany.companyName,
+			url: currentCompany.companyWebsite,
+		},
+		nationality: { "@type": "Country", name: "India" },
+		homeLocation: { "@type": "Country", name: "India" },
+		knowsAbout: [
+			"Software Engineering",
+			"Full Stack Development",
+			"Web Development",
+			"JavaScript",
+			"TypeScript",
+			"React",
+			"Next.js",
+			"Node.js",
+			"Python",
+			"AWS",
+			"System Design",
+			"Scalable Web Applications",
+		],
+		sameAs,
+	},
 };
 ---
 
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<link
-			rel="icon"
-			type="image/svg+xml"
-			href={SEO.image}
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1"
 		/>
-		<link
-			rel="sitemap"
-			href="/sitemap-index.xml"
+		<title>{title}</title>
+		<meta
+			name="description"
+			content={description}
+		/>
+		<meta
+			name="author"
+			content="Abhishek Jha"
+		/>
+		<meta
+			name="robots"
+			content="index, follow, max-image-preview:large, max-snippet:-1"
 		/>
 		<link
 			rel="canonical"
-			href="https://abhijha.in"
+			href={siteUrl}
 		/>
 		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1, shrink-to-fit=no"
+			name="theme-color"
+			content="#ffffff"
 		/>
 		<meta
 			name="generator"
 			content={Astro.generator}
 		/>
+
+		<link
+			rel="icon"
+			type="image/png"
+			href="/images/profile-photo-transparent.png"
+		/>
+		<link
+			rel="apple-touch-icon"
+			href="/images/profile-photo-transparent.png"
+		/>
+		<link
+			rel="sitemap"
+			href="/sitemap-index.xml"
+		/>
+
+		<!-- Open Graph (LinkedIn, WhatsApp, Facebook, Slack, Discord…) -->
 		<meta
-			name="description"
-			content={SEO.description}
+			property="og:type"
+			content="profile"
 		/>
 		<meta
-			name="keyword"
-			content={SEO.keywords}
+			property="og:site_name"
+			content="Abhishek Jha"
+		/>
+		<meta
+			property="og:locale"
+			content="en_IN"
 		/>
 		<meta
 			property="og:title"
@@ -56,31 +135,82 @@ const SEO = {
 		/>
 		<meta
 			property="og:description"
-			content={SEO.description}
-		/>
-		<meta
-			property="og:image"
-			content={SEO.image}
+			content={description}
 		/>
 		<meta
 			property="og:url"
-			content="https://abhijha.in"
+			content={siteUrl}
 		/>
 		<meta
-			property="og:type"
-			content="website"
+			property="og:image"
+			content={imageUrl}
 		/>
+		<meta
+			property="og:image:width"
+			content="500"
+		/>
+		<meta
+			property="og:image:height"
+			content="500"
+		/>
+		<meta
+			property="og:image:alt"
+			content="Abhishek Jha, software engineer"
+		/>
+		<meta
+			property="profile:first_name"
+			content="Abhishek"
+		/>
+		<meta
+			property="profile:last_name"
+			content="Jha"
+		/>
+		<meta
+			property="profile:username"
+			content="abhijhacodes"
+		/>
+
+		<!-- Twitter / X -->
+		<meta
+			name="twitter:card"
+			content="summary"
+		/>
+		<meta
+			name="twitter:site"
+			content="@abhitics"
+		/>
+		<meta
+			name="twitter:creator"
+			content="@abhitics"
+		/>
+		<meta
+			name="twitter:title"
+			content={title}
+		/>
+		<meta
+			name="twitter:description"
+			content={description}
+		/>
+		<meta
+			name="twitter:image"
+			content={imageUrl}
+		/>
+
+		<script
+			type="application/ld+json"
+			set:html={JSON.stringify(jsonLd)}
+		/>
+
 		<!-- <script
 			src={import.meta.env.PUBLIC_SANKHYA_URL}
 			type="text/javascript"
 			defer
 			is:inline
 		></script> -->
-		<title>{title}</title>
 	</head>
 	<body>
-		<div class="page-container">
+		<main class="page-container">
 			<slot />
-		</div>
+		</main>
 	</body>
 </html>

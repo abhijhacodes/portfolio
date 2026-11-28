@@ -7,5 +7,5 @@ import sitemap from "@astrojs/sitemap";
 // https://astro.build/config
 export default defineConfig({
 	site: "https://abhijha.in",
-	integrations: [icon(), sitemap()],
+	integrations: [icon(), sitemap({ lastmod: new Date(), changefreq: "monthly" })],
 });
